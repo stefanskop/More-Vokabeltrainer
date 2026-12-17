@@ -1,6 +1,6 @@
 /* Service Worker: macht den Vokabeltrainer offline-fähig.
    Bei einer neuen Version einfach die Zahl in CACHE erhöhen. */
-const CACHE = 'vokabeltrainer-3.7';
+const CACHE = 'vokabeltrainer-3.9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,7 +14,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('vokabeltrainer-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
