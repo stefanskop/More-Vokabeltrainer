@@ -3337,6 +3337,28 @@ const DEFAULT_UNITS_MORE3 = [
         else if (!s.wrong.some(c => c.id === card.id)) s.wrong.push(card);
       },
 
+
+// Football Ultimate: separate reward ledger, no changes to learning data.
+      footballReward(card, correct) {
+        try {
+          const name = this.profile()?.name?.trim().toLowerCase();
+          if (!['alexander','valentin'].includes(name)) return;
+          const key = 'football27-rewards-v1';
+          const all = JSON.parse(localStorage.getItem(key) || '{}');
+          const now = Date.now(), day = today();
+          let a = all[name];
+          if (!a || a.day !== day) a = {day, ms:0, total:0, right:0, distinct:[], last:0, earned:0, grants:[]};
+          const elapsed = now - a.last;
+          if (a.last && elapsed > 0 && elapsed <= 45000 && document.visibilityState === 'visible') a.ms += elapsed;
+          a.last = now; a.total++;
+          if (correct) { a.right++; if (!a.distinct.includes(card.id)) a.distinct.push(card.id); }
+          if (a.earned < 2 && a.ms >= 600000 && a.total >= 20 && a.right/a.total >= .8 && a.distinct.length >= 10) {
+            a.earned++; a.grants.push({id: name+'-'+day+'-'+a.earned, coins:5000,tokens:10});
+            a.ms=0; a.total=0; a.right=0; a.distinct=[]; a.last=0;
+          }
+          all[name]=a; localStorage.setItem(key,JSON.stringify(all));
+        } catch (_) {}
+      },
       recordActivity() {
         const p = this.profile();
         const t = today();
@@ -3467,6 +3489,7 @@ const DEFAULT_UNITS_MORE3 = [
         const card = s.cards[s.idx];
         const ok = btn.dataset.correct === '1';
         this.grade(card, ok);
+        this.footballReward(card, ok);
         document.querySelectorAll('.quiz-opt').forEach(b => {
           b.disabled = true;
           if (b.dataset.correct === '1') b.classList.add('right');
@@ -3563,6 +3586,7 @@ const DEFAULT_UNITS_MORE3 = [
         const forgive = this.state.settings.forgiveTypos;
         const ok = res === 'exact' || (res === 'near' && forgive);
         this.grade(card, ok);
+        this.footballReward(card, ok);
 
         inp.disabled = true;
         $('typeSubmit').disabled = true;
