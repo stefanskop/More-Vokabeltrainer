@@ -3347,7 +3347,7 @@ const DEFAULT_UNITS_MORE3 = [
           const all = JSON.parse(localStorage.getItem(key) || '{}');
           const now = Date.now(), day = today();
           let a = all[name];
-          if (!a || a.day !== day) a = {day, ms:0, total:0, right:0, distinct:[], last:0, earned:0, grants:[]};
+          if (!a || a.day !== day) a = {day, ms:0, total:0, right:0, distinct:[], last:0, earned:0, grants:Array.isArray(a?.grants)?a.grants:[]};
           const elapsed = now - a.last;
           if (a.last && elapsed > 0 && elapsed <= 45000 && document.visibilityState === 'visible') a.ms += elapsed;
           a.last = now; a.total++;
